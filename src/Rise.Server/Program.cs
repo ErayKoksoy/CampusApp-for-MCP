@@ -102,7 +102,7 @@ try
         {
             var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var dbSeeder = scope.ServiceProvider.GetRequiredService<DbSeeder>();
-            dbContext.Database.EnsureDeleted(); // Delete the database if it exists to clean it up if needed.
+            //dbContext.Database.EnsureDeleted(); // Delete the database if it exists to clean it up if needed.
 
             Log.Information("About to migrate DB...");
             dbContext.Database.Migrate();

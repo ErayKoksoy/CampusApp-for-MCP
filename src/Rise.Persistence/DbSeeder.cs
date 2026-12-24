@@ -2600,6 +2600,8 @@ public class DbSeeder(
 
     private async Task DeadlinesAsync()
     {
+        if (await dbContext.Deadlines.AnyAsync()) return;
+
         var deadline1 = new Deadline
         {
             Title = "RISE Project Proposal",
