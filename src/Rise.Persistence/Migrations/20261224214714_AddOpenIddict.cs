@@ -16,7 +16,6 @@ namespace Rise.Persistence.Migrations
                 table: "Menu",
                 type: "datetime(6)",
                 nullable: false,
-                defaultValue: new DateTime(2026, 12, 24, 21, 31, 52, 918, DateTimeKind.Local).AddTicks(8009),
                 oldClrType: typeof(DateTime),
                 oldType: "datetime(6)",
                 oldDefaultValue: new DateTime(2025, 12, 10, 11, 51, 6, 401, DateTimeKind.Local).AddTicks(1599));
@@ -30,7 +29,7 @@ namespace Rise.Persistence.Migrations
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     ClientId = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    ClientSecret = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    ClientSecret = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     ClientType = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
@@ -38,23 +37,23 @@ namespace Rise.Persistence.Migrations
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     ConsentType = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    DisplayName = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    DisplayName = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    DisplayNames = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    DisplayNames = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    JsonWebKeySet = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    JsonWebKeySet = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Permissions = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    Permissions = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    PostLogoutRedirectUris = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    PostLogoutRedirectUris = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Properties = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    Properties = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    RedirectUris = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    RedirectUris = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Requirements = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    Requirements = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Settings = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    Settings = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
@@ -70,19 +69,19 @@ namespace Rise.Persistence.Migrations
                     Id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
                     ConcurrencyToken = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Description = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    Description = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Descriptions = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    Descriptions = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    DisplayName = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    DisplayName = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    DisplayNames = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    DisplayNames = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     Name = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Properties = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    Properties = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Resources = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    Resources = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
@@ -100,9 +99,9 @@ namespace Rise.Persistence.Migrations
                     ConcurrencyToken = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     CreationDate = table.Column<DateTime>(type: "datetime(6)", nullable: true),
-                    Properties = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    Properties = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Scopes = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    Scopes = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     Status = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
@@ -133,9 +132,9 @@ namespace Rise.Persistence.Migrations
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     CreationDate = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     ExpirationDate = table.Column<DateTime>(type: "datetime(6)", nullable: true),
-                    Payload = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    Payload = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Properties = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: true)
+                    Properties = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     RedemptionDate = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     ReferenceId = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
@@ -219,8 +218,7 @@ namespace Rise.Persistence.Migrations
                 nullable: false,
                 defaultValue: new DateTime(2025, 12, 10, 11, 51, 6, 401, DateTimeKind.Local).AddTicks(1599),
                 oldClrType: typeof(DateTime),
-                oldType: "datetime(6)",
-                oldDefaultValue: new DateTime(2026, 12, 24, 21, 31, 52, 918, DateTimeKind.Local).AddTicks(8009));
+                oldType: "datetime(6)");
         }
     }
 }

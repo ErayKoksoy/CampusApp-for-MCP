@@ -14,7 +14,7 @@ internal class MenuConfiguration : EntityConfiguration<Menu>
     {
         base.Configure(builder);
         builder.HasKey(x => x.Id);
-        builder.Property(x => x.StartDate).IsRequired().HasDefaultValue(DateTime.Now);
+        builder.Property(x => x.StartDate).IsRequired();
         builder.Property(x => x.DescriptionMenu).IsRequired(false).HasColumnType("text") ;
         builder.Property(m => m.ItemsJson)
         .HasColumnType("json")

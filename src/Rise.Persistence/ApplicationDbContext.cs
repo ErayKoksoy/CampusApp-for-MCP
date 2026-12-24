@@ -75,6 +75,17 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> opts) :
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
         //modelBuilder.ApplyConfiguration(new MenuItemConfiguration());
 
+        // De globale limiet van 256 tekens is te klein voor OpenIddict (tokens, permissies, redirect-URI's).
+        var openIddictProperties = modelBuilder.Model.GetEntityTypes()
+            .Where(e => e.ClrType.Namespace == "OpenIddict.EntityFrameworkCore.Models")
+            .SelectMany(e => e.GetProperties())
+            .Where(p => p.ClrType == typeof(string) && p.GetMaxLength() == 256);
+
+        foreach (var property in openIddictProperties)
+        {
+            property.SetMaxLength(null);
+        }
+
         //modelBuilder.Entity<MenuItem>(b => { b.HasKey(p => p.Id); });
     }
     
