@@ -118,6 +118,15 @@ try
                 options.UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough();
             });
+
+        // Lets the API check the tokens we hand out.
+        builder.Services.AddOpenIddict()
+            .AddValidation(options =>
+            {
+                // Same app issues and checks them, so reuse the server's keys.
+                options.UseLocalServer();
+                options.UseAspNetCore();
+            });
     }
 
     var app = builder.Build();
@@ -163,7 +172,10 @@ try
 
     // OAuth login step (the token server only runs in Development for now).
     if (app.Environment.IsDevelopment())
+    {
         app.MapAuthorizationEndpoint();
+        app.MapMeEndpoint();
+    }
 
     // Prometheus metrics endpoint
     app.MapMetrics();  //https://appserver/metrics
