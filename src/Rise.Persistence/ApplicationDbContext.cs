@@ -70,6 +70,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> opts) :
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.UseOpenIddict<Guid>();
         // Applying all types of IEntityTypeConfiguration in the Persistence project.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
         //modelBuilder.ApplyConfiguration(new MenuItemConfiguration());

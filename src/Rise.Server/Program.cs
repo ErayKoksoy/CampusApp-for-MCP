@@ -89,6 +89,12 @@ try
                     };
             });
 
+    builder.Services.AddOpenIddict()
+    .AddCore(options => options
+        .UseEntityFrameworkCore()
+        .UseDbContext<ApplicationDbContext>()
+        .ReplaceDefaultEntities<Guid>());
+
     var app = builder.Build();
     app.UseHttpMetrics();
 
