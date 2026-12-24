@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Rise.Persistence;
 using Rise.Persistence.Triggers;
 using Rise.Server.Identity;
+using Rise.Server.OAuth;
 using Rise.Server.Processors;
 using Rise.Services;
 using Rise.Services.Identity;
@@ -158,6 +159,10 @@ try
             };
         })
         .UseSwaggerGen();
+
+    // OAuth login step (the token server only runs in Development for now).
+    if (app.Environment.IsDevelopment())
+        app.MapAuthorizationEndpoint();
 
     // Prometheus metrics endpoint
     app.MapMetrics();  //https://appserver/metrics
