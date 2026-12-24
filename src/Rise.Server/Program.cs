@@ -95,6 +95,30 @@ try
         .UseDbContext<ApplicationDbContext>()
         .ReplaceDefaultEntities<Guid>());
 
+    // Local only
+    if (builder.Environment.IsDevelopment())
+    {
+        builder.Services.AddOpenIddict()
+            .AddServer(options =>
+            {
+                // Endpoints for login en token
+                options.SetAuthorizationEndpointUris("connect/authorize")
+                    .SetTokenEndpointUris("connect/token");
+
+                // // Authorization code flow met PKCE - client gets code not password
+                options.AllowAuthorizationCodeFlow()
+                    .RequireProofKeyForCodeExchange();
+
+                // Test keys to encrypt and sign the tokens.
+                options.AddDevelopmentEncryptionCertificate()
+                    .AddDevelopmentSigningCertificate();
+
+                // Hooks into ASP.NET Core. own login flow
+                options.UseAspNetCore()
+                    .EnableAuthorizationEndpointPassthrough();
+            });
+    }
+
     var app = builder.Build();
     app.UseHttpMetrics();
 
