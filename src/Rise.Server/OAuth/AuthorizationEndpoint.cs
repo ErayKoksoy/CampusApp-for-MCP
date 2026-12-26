@@ -32,6 +32,8 @@ public static class AuthorizationEndpoint
             // Only put in the token what the API really needs.
             identity.SetClaim(Claims.Subject, user.FindFirstValue(ClaimTypes.NameIdentifier))
                 .SetClaim(Claims.Name, user.Identity!.Name)
+                // The services look up the student with this claim.
+                .SetClaim(ClaimTypes.NameIdentifier, user.FindFirstValue(ClaimTypes.NameIdentifier))
                 .SetClaim("Id", user.FindFirstValue("Id")) // the student's ID in the database
                 .SetClaims(Claims.Role, user.FindAll(ClaimTypes.Role).Select(c => c.Value).ToImmutableArray());
 

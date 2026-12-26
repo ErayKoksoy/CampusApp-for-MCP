@@ -12,6 +12,7 @@ using Rise.Services.Identity;
 using Rise.Shared.Departments;
 using Serilog.Events;
 using DotNetEnv;
+using OpenIddict.Validation.AspNetCore;
 using Prometheus;
 using Rise.Server.Middleware;
 using System.Text.Json;
@@ -127,6 +128,14 @@ try
                 options.UseLocalServer();
                 options.UseAspNetCore();
             });
+
+        // Got a Bearer token? Check the token. Otherwise use the normal cookie.
+        builder.Services.AddAuthentication()
+            .AddPolicyScheme("CookieOrToken", null, options =>
+                options.ForwardDefaultSelector = http =>
+                    http.Request.Headers.Authorization.ToString().StartsWith("Bearer ")
+                        ? OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme
+                        : IdentityConstants.ApplicationScheme);
     }
 
     var app = builder.Build();
@@ -163,6 +172,11 @@ try
             o.Endpoints.Configurator = ep =>
             {
                 ep.DontAutoSendResponse();
+
+                // Only these routes accept tokens. Everything else stays cookie only.
+                if (app.Environment.IsDevelopment() && ep.Routes!.Contains("/api/lessons/next"))
+                    ep.AuthSchemes("CookieOrToken");
+
                 ep.PreProcessor<GlobalRequestLogger>(Order.Before);
                 ep.PostProcessor<GlobalResponseSender>(Order.Before);
                 ep.PostProcessor<GlobalResponseLogger>(Order.Before);
