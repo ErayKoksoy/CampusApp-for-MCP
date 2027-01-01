@@ -18,16 +18,18 @@ public partial class Login
 
         if (_result.IsSuccess)
         {
-            if (!string.IsNullOrEmpty(ReturnUrl))
-            {
-                Navigation.NavigateTo(ReturnUrl);
-            }
-            else
-            {
-                Navigation.NavigateTo("/");
-            }
+            // Only go to pages inside Campus App.
+            var target = IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/";
+
+            // /connect/... lives on the server, so the browser really has to load it.
+            Navigation.NavigateTo(target, forceLoad: target.StartsWith("/connect/"));
         }
     }
+
+    // Must start with one slash: "//site.com" would leave Campus App.
+    private static bool IsLocalUrl(string? url) =>
+        url is ['/', ..] && !url.StartsWith("//")
+        && !url.Contains('\\') && !url.Any(char.IsControl);
 
     private async Task DevLogin()
     {

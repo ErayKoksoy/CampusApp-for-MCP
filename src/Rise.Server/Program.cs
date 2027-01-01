@@ -5,12 +5,15 @@ using Microsoft.EntityFrameworkCore;
 using Rise.Persistence;
 using Rise.Persistence.Triggers;
 using Rise.Server.Identity;
+using Rise.Server.OAuth;
 using Rise.Server.Processors;
 using Rise.Services;
 using Rise.Services.Identity;
 using Rise.Shared.Departments;
 using Serilog.Events;
 using DotNetEnv;
+using OpenIddict.Abstractions;
+using OpenIddict.Validation.AspNetCore;
 using Prometheus;
 using Rise.Server.Middleware;
 using System.Text.Json;
@@ -89,6 +92,76 @@ try
                     };
             });
 
+    builder.Services.AddOpenIddict()
+    .AddCore(options => options
+        .UseEntityFrameworkCore()
+        .UseDbContext<ApplicationDbContext>()
+        .ReplaceDefaultEntities<Guid>());
+
+    // Local only
+    if (builder.Environment.IsDevelopment())
+    {
+        builder.Services.AddOpenIddict()
+            .AddServer(options =>
+            {
+                // Login and token endpoints
+                options.SetAuthorizationEndpointUris("connect/authorize")
+                    .SetTokenEndpointUris("connect/token");
+
+                // Services we hand out tokens for.
+                options.RegisterResources(OAuthSettings.McpServer);
+
+                // Rights an app can ask for.
+                options.RegisterScopes(OAuthSettings.LessonsRead);
+
+                // The client gets a code, never your password (PKCE).
+                options.AllowAuthorizationCodeFlow()
+                    .RequireProofKeyForCodeExchange();
+
+                // Lets the MCP server swap a user's token for an API token.
+                options.AllowTokenExchangeFlow();
+
+                // Lets apps renew a token without asking you to log in again.
+                options.AllowRefreshTokenFlow();
+                // Short-lived, the refresh token takes care of the rest.
+                options.SetAccessTokenLifetime(TimeSpan.FromMinutes(5));
+
+                // Test keys to encrypt and sign the tokens.
+                options.AddDevelopmentEncryptionCertificate()
+                    .AddDevelopmentSigningCertificate();
+
+                // Signed but readable, so the MCP server can check them.
+                options.DisableAccessTokenEncryption();
+
+                // We write the endpoints ourselves.
+                options.UseAspNetCore()
+                    .EnableAuthorizationEndpointPassthrough()
+                    .EnableTokenEndpointPassthrough();
+            });
+
+        // Lets the API check the tokens we hand out.
+        builder.Services.AddOpenIddict()
+            .AddValidation(options =>
+            {
+                // Same app issues and checks them, so reuse the server's keys.
+                options.UseLocalServer();
+                // Only accept tokens made for this API.
+                options.AddAudiences(OAuthSettings.Api);
+                options.UseAspNetCore();
+            });
+
+        // Protects the consent form against fake clicks from other sites.
+        builder.Services.AddAntiforgery();
+
+        // Got a Bearer token? Check the token. Otherwise use the normal cookie.
+        builder.Services.AddAuthentication()
+            .AddPolicyScheme("CookieOrToken", null, options =>
+                options.ForwardDefaultSelector = http =>
+                    http.Request.Headers.Authorization.ToString().StartsWith("Bearer ")
+                        ? OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme
+                        : IdentityConstants.ApplicationScheme);
+    }
+
     var app = builder.Build();
     app.UseHttpMetrics();
 
@@ -102,12 +175,13 @@ try
         {
             var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var dbSeeder = scope.ServiceProvider.GetRequiredService<DbSeeder>();
-            dbContext.Database.EnsureDeleted(); // Delete the database if it exists to clean it up if needed.
+            //dbContext.Database.EnsureDeleted(); // Delete the database if it exists to clean it up if needed.
 
             Log.Information("About to migrate DB...");
             dbContext.Database.Migrate();
             Log.Information("Migration completed."); // Creates the database if it doesn't exist and applies all migrations. See Readme.md for more info.
             await dbSeeder.SeedAsync(); // Seeds the database with some test data.
+            await OAuthClients.RegisterAsync(scope.ServiceProvider);
         }
     }
     // Theses middlewares are strict in order of calling!
@@ -122,12 +196,30 @@ try
             o.Endpoints.Configurator = ep =>
             {
                 ep.DontAutoSendResponse();
+
+                // Only these routes accept tokens. Everything else stays cookie only.
+                if (app.Environment.IsDevelopment() && ep.Routes!.Contains("/api/lessons/next"))
+                {
+                    ep.AuthSchemes("CookieOrToken");
+                    // A token also needs the right to read lessons. The cookie doesn't.
+                    ep.Policy(p => p.RequireAssertion(c =>
+                        c.User.Identity!.AuthenticationType == IdentityConstants.ApplicationScheme
+                        || c.User.HasScope(OAuthSettings.LessonsRead)));
+                }
+
                 ep.PreProcessor<GlobalRequestLogger>(Order.Before);
                 ep.PostProcessor<GlobalResponseSender>(Order.Before);
                 ep.PostProcessor<GlobalResponseLogger>(Order.Before);
             };
         })
         .UseSwaggerGen();
+
+    // OAuth login step (the token server only runs in Development for now).
+    if (app.Environment.IsDevelopment())
+    {
+        app.MapAuthorizationEndpoint();
+        app.MapTokenEndpoint();
+    }
 
     // Prometheus metrics endpoint
     app.MapMetrics();  //https://appserver/metrics

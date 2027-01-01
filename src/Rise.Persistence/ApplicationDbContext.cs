@@ -70,9 +70,21 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> opts) :
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.UseOpenIddict<Guid>();
         // Applying all types of IEntityTypeConfiguration in the Persistence project.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
         //modelBuilder.ApplyConfiguration(new MenuItemConfiguration());
+
+        // The global 256 limit is too small for OpenIddict.
+        var openIddictProperties = modelBuilder.Model.GetEntityTypes()
+            .Where(e => e.ClrType.Namespace == "OpenIddict.EntityFrameworkCore.Models")
+            .SelectMany(e => e.GetProperties())
+            .Where(p => p.ClrType == typeof(string) && p.GetMaxLength() == 256);
+
+        foreach (var property in openIddictProperties)
+        {
+            property.SetMaxLength(null);
+        }
 
         //modelBuilder.Entity<MenuItem>(b => { b.HasKey(p => p.Id); });
     }
