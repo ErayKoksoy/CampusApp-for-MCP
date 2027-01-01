@@ -3,9 +3,16 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Rise.Server.OAuth;
 
-public static class TestClient
+// The apps that are allowed to sign in (local development).
+public static class OAuthClients
 {
-    public static async Task RegisterInspectorAsync(IServiceProvider services)
+    public static async Task RegisterAsync(IServiceProvider services)
+    {
+        await RegisterInspectorAsync(services);
+        await RegisterMcpServerAsync(services);
+    }
+
+    private static async Task RegisterInspectorAsync(IServiceProvider services)
     {
         var manager = services.GetRequiredService<IOpenIddictApplicationManager>();
 
@@ -29,18 +36,18 @@ public static class TestClient
                 Permissions.GrantTypes.AuthorizationCode,
                 Permissions.ResponseTypes.Code,
                 // May ask for tokens meant for our MCP server.
-                Permissions.Prefixes.Resource + "http://localhost:5100/mcp"
+                Permissions.Prefixes.Resource + OAuthSettings.McpServer
             },
             Requirements = { Requirements.Features.ProofKeyForCodeExchange }
         });
     }
 
-    public static async Task RegisterMcpServerAsync(IServiceProvider services)
+    private static async Task RegisterMcpServerAsync(IServiceProvider services)
     {
         var manager = services.GetRequiredService<IOpenIddictApplicationManager>();
 
         // Its id is its own address, so it matches the token's audience.
-        const string clientId = "http://localhost:5100/mcp";
+        const string clientId = OAuthSettings.McpServer;
         if (await manager.FindByClientIdAsync(clientId) is not null) return;
 
         await manager.CreateAsync(new OpenIddictApplicationDescriptor

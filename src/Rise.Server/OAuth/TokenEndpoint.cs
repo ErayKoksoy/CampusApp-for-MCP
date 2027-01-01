@@ -24,7 +24,7 @@ public static class TokenEndpoint
                 return Results.SignIn(user, authenticationScheme: scheme);
 
             // Only tokens meant for the MCP server may be swapped.
-            if (!user.HasAudience("http://localhost:5100/mcp"))
+            if (!user.HasAudience(OAuthSettings.McpServer))
                 return Results.Forbid(authenticationSchemes: [scheme]);
 
             // New token for the API, with only what it needs.
@@ -33,7 +33,7 @@ public static class TokenEndpoint
             identity.AddClaims(user.Claims.Where(c => c.Type is
                 Claims.Subject or Claims.Name or Claims.Role or ClaimTypes.NameIdentifier or "Id"));
             // This new token is only meant for our API.
-            identity.SetResources("https://localhost:5001/api");
+            identity.SetResources(OAuthSettings.Api);
             identity.SetDestinations(_ => [Destinations.AccessToken]);
 
             return Results.SignIn(new ClaimsPrincipal(identity), authenticationScheme: scheme);

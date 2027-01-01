@@ -8,14 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove=".env" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <EditorConfigFiles Include=".env" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Using Include="FastEndpoints" />
     <Using Include="Ardalis.Result" />
     <Using Include="Serilog" />

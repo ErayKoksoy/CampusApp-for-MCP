@@ -103,14 +103,14 @@ try
         builder.Services.AddOpenIddict()
             .AddServer(options =>
             {
-                // Endpoints for login en token
+                // Login and token endpoints
                 options.SetAuthorizationEndpointUris("connect/authorize")
                     .SetTokenEndpointUris("connect/token");
 
                 // Services we hand out tokens for.
-                options.RegisterResources("http://localhost:5100/mcp");
+                options.RegisterResources(OAuthSettings.McpServer);
 
-                // // Authorization code flow met PKCE - client gets code not password
+                // The client gets a code, never your password (PKCE).
                 options.AllowAuthorizationCodeFlow()
                     .RequireProofKeyForCodeExchange();
 
@@ -124,7 +124,7 @@ try
                 // Signed but readable, so the MCP server can check them.
                 options.DisableAccessTokenEncryption();
 
-                // Hooks into ASP.NET Core. own login flow
+                // We write the endpoints ourselves.
                 options.UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough()
                     .EnableTokenEndpointPassthrough();
@@ -137,7 +137,7 @@ try
                 // Same app issues and checks them, so reuse the server's keys.
                 options.UseLocalServer();
                 // Only accept tokens made for this API.
-                options.AddAudiences("https://localhost:5001/api");
+                options.AddAudiences(OAuthSettings.Api);
                 options.UseAspNetCore();
             });
 
@@ -169,8 +169,7 @@ try
             dbContext.Database.Migrate();
             Log.Information("Migration completed."); // Creates the database if it doesn't exist and applies all migrations. See Readme.md for more info.
             await dbSeeder.SeedAsync(); // Seeds the database with some test data.
-            await TestClient.RegisterInspectorAsync(scope.ServiceProvider);
-            await TestClient.RegisterMcpServerAsync(scope.ServiceProvider);
+            await OAuthClients.RegisterAsync(scope.ServiceProvider);
         }
     }
     // Theses middlewares are strict in order of calling!
