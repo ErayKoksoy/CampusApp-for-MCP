@@ -169,7 +169,6 @@ try
             dbContext.Database.Migrate();
             Log.Information("Migration completed."); // Creates the database if it doesn't exist and applies all migrations. See Readme.md for more info.
             await dbSeeder.SeedAsync(); // Seeds the database with some test data.
-            await TestClient.RegisterAsync(scope.ServiceProvider); // local test client for OAuth
             await TestClient.RegisterInspectorAsync(scope.ServiceProvider);
             await TestClient.RegisterMcpServerAsync(scope.ServiceProvider);
         }
@@ -203,7 +202,6 @@ try
     {
         app.MapAuthorizationEndpoint();
         app.MapTokenEndpoint();
-        app.MapMeEndpoint();
     }
 
     // Prometheus metrics endpoint
