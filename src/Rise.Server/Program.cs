@@ -121,6 +121,11 @@ try
                 // Lets the MCP server swap a user's token for an API token.
                 options.AllowTokenExchangeFlow();
 
+                // Lets apps renew a token without asking you to log in again.
+                options.AllowRefreshTokenFlow();
+                // Short-lived, the refresh token takes care of the rest.
+                options.SetAccessTokenLifetime(TimeSpan.FromMinutes(5));
+
                 // Test keys to encrypt and sign the tokens.
                 options.AddDevelopmentEncryptionCertificate()
                     .AddDevelopmentSigningCertificate();

@@ -42,6 +42,7 @@ public static class OAuthClients
                 Permissions.Endpoints.Token,
                 Permissions.GrantTypes.AuthorizationCode,
                 Permissions.ResponseTypes.Code,
+                Permissions.GrantTypes.RefreshToken,
                 // May ask for tokens meant for our MCP server.
                 Permissions.Prefixes.Resource + OAuthSettings.McpServer,
                 Permissions.Prefixes.Scope + OAuthSettings.LessonsRead

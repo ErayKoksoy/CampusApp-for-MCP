@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
@@ -12,14 +13,23 @@ public static class TokenEndpoint
 {
     public static void MapTokenEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/connect/token", async (HttpContext http) =>
+        app.MapPost("/connect/token", async (HttpContext http,
+            UserManager<IdentityUser> users, SignInManager<IdentityUser> signIn) =>
         {
             const string scheme = OpenIddictServerAspNetCoreDefaults.AuthenticationScheme;
             var request = http.GetOpenIddictServerRequest()!;
             // OpenIddict already checked the client and the code or token.
             var user = (await http.AuthenticateAsync(scheme)).Principal!;
 
-            // Normal login: hand out what we stored in the code.
+            // Refreshing? Make sure the account still exists and may sign in.
+            if (request.IsRefreshTokenGrantType())
+            {
+                var account = await users.FindByIdAsync(user.GetClaim(Claims.Subject)!);
+                if (account is null || !await signIn.CanSignInAsync(account))
+                    return Results.Forbid(authenticationSchemes: [scheme]);
+            }
+
+            // Login or refresh: hand out what we stored.
             if (!request.IsTokenExchangeGrantType())
                 return Results.SignIn(user, authenticationScheme: scheme);
 
@@ -35,7 +45,8 @@ public static class TokenEndpoint
             // This new token is only meant for our API.
             identity.SetResources(OAuthSettings.Api);
             // Keep the rights the user's token already had.
-            identity.SetScopes(user.GetScopes());
+            // No refresh token for this API token, only the user's app stays logged in.
+            identity.SetScopes(user.GetScopes().Where(s => s != Scopes.OfflineAccess));
             identity.SetDestinations(_ => [Destinations.AccessToken]);
 
             return Results.SignIn(new ClaimsPrincipal(identity), authenticationScheme: scheme);

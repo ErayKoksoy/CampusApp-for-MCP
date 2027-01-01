@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.AspNetCore.Antiforgery;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 // Ardalis has an IResult too, we mean the ASP.NET one.
 using IResult = Microsoft.AspNetCore.Http.IResult;
 
@@ -14,6 +15,8 @@ public static class ConsentPage
         var rights = "<li>Weten wie je bent</li>";
         if (scopes.Contains(OAuthSettings.LessonsRead))
             rights += "<li>Je lessen bekijken</li>";
+        if (scopes.Contains(Scopes.OfflineAccess))
+            rights += "<li>Ingelogd blijven, ook als je weg bent</li>";
 
         // Send the original request along, so we can finish it after your click.
         var hidden = string.Concat(parameters.Select(p => Hidden(p.Key, p.Value)));
