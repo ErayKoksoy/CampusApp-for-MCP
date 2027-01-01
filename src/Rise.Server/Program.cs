@@ -136,6 +136,8 @@ try
             {
                 // Same app issues and checks them, so reuse the server's keys.
                 options.UseLocalServer();
+                // Only accept tokens made for this API.
+                options.AddAudiences("https://localhost:5001/api");
                 options.UseAspNetCore();
             });
 

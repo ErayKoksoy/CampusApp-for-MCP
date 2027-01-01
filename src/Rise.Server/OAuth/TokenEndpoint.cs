@@ -32,6 +32,8 @@ public static class TokenEndpoint
                 TokenValidationParameters.DefaultAuthenticationType, Claims.Name, Claims.Role);
             identity.AddClaims(user.Claims.Where(c => c.Type is
                 Claims.Subject or Claims.Name or Claims.Role or ClaimTypes.NameIdentifier or "Id"));
+            // This new token is only meant for our API.
+            identity.SetResources("https://localhost:5001/api");
             identity.SetDestinations(_ => [Destinations.AccessToken]);
 
             return Results.SignIn(new ClaimsPrincipal(identity), authenticationScheme: scheme);
