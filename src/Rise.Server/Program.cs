@@ -107,6 +107,9 @@ try
                 options.SetAuthorizationEndpointUris("connect/authorize")
                     .SetTokenEndpointUris("connect/token");
 
+                // Services we hand out tokens for.
+                options.RegisterResources("http://localhost:5100/mcp");
+
                 // // Authorization code flow met PKCE - client gets code not password
                 options.AllowAuthorizationCodeFlow()
                     .RequireProofKeyForCodeExchange();
@@ -158,6 +161,7 @@ try
             Log.Information("Migration completed."); // Creates the database if it doesn't exist and applies all migrations. See Readme.md for more info.
             await dbSeeder.SeedAsync(); // Seeds the database with some test data.
             await TestClient.RegisterAsync(scope.ServiceProvider); // local test client for OAuth
+            await TestClient.RegisterInspectorAsync(scope.ServiceProvider);
         }
     }
     // Theses middlewares are strict in order of calling!

@@ -37,7 +37,10 @@ public static class AuthorizationEndpoint
                 .SetClaim("Id", user.FindFirstValue("Id")) // the student's ID in the database
                 .SetClaims(Claims.Role, user.FindAll(ClaimTypes.Role).Select(c => c.Value).ToImmutableArray());
 
-            identity.SetScopes(http.GetOpenIddictServerRequest()!.GetScopes());
+            var request = http.GetOpenIddictServerRequest()!;
+            identity.SetScopes(request.GetScopes());
+            // Stamp the token with who it's meant for.
+            identity.SetResources(request.GetResources());
             identity.SetDestinations(_ => [Destinations.AccessToken]);
 
             // OpenIddict turns this into a code and sends you back to the client.

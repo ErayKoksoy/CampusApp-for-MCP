@@ -31,4 +31,34 @@ public static class TestClient
             Requirements = { Requirements.Features.ProofKeyForCodeExchange }
         });
     }
+
+    public static async Task RegisterInspectorAsync(IServiceProvider services)
+    {
+        var manager = services.GetRequiredService<IOpenIddictApplicationManager>();
+
+        if (await manager.FindByClientIdAsync("mcp-inspector") is not null) return;
+
+        await manager.CreateAsync(new OpenIddictApplicationDescriptor
+        {
+            ClientId = "mcp-inspector",
+            DisplayName = "MCP Inspector",
+            ClientType = ClientTypes.Public,
+            // Inspector can be opened on either address.
+            RedirectUris =
+            {
+                new Uri("http://localhost:6274/oauth/callback"),
+                new Uri("http://127.0.0.1:6274/oauth/callback")
+            },
+            Permissions =
+            {
+                Permissions.Endpoints.Authorization,
+                Permissions.Endpoints.Token,
+                Permissions.GrantTypes.AuthorizationCode,
+                Permissions.ResponseTypes.Code,
+                // May ask for tokens meant for our MCP server.
+                Permissions.Prefixes.Resource + "http://localhost:5100/mcp"
+            },
+            Requirements = { Requirements.Features.ProofKeyForCodeExchange }
+        });
+    }
 }
