@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Security.Claims;
 using Microsoft.AspNetCore;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
@@ -14,7 +15,8 @@ public static class AuthorizationEndpoint
 {
     public static void MapAuthorizationEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/connect/authorize", async (HttpContext http) =>
+        app.MapMethods("/connect/authorize", ["GET", "POST"],
+            async (HttpContext http, IAntiforgery antiforgery, IOpenIddictApplicationManager apps) =>
         {
             // Are you already logged in with the normal cookie?
             var cookie = await http.AuthenticateAsync(IdentityConstants.ApplicationScheme);
@@ -24,6 +26,28 @@ public static class AuthorizationEndpoint
                 var returnUrl = http.Request.Path + http.Request.QueryString;
                 return Results.Redirect($"/login?returnUrl={Uri.EscapeDataString(returnUrl)}");
             }
+
+            var request = http.GetOpenIddictServerRequest()!;
+
+            // First visit: ask the user.
+            if (HttpMethods.IsGet(http.Request.Method))
+            {
+                var client = await apps.FindByClientIdAsync(request.ClientId!);
+                var name = await apps.GetDisplayNameAsync(client!) ?? request.ClientId!;
+                var parameters = http.Request.Query.SelectMany(q => q.Value,
+                    (q, value) => KeyValuePair.Create(q.Key, value!));
+
+                return ConsentPage.Show(name, request.GetScopes(), parameters,
+                    antiforgery.GetAndStoreTokens(http));
+            }
+
+            // Only our own page may send the answer.
+            if (!await antiforgery.IsRequestValidAsync(http))
+                return Results.BadRequest();
+
+            if (http.Request.Form["consent"] != "allow")
+                return Results.Forbid(authenticationSchemes:
+                    [OpenIddictServerAspNetCoreDefaults.AuthenticationScheme]);
 
             var user = cookie.Principal;
             var identity = new ClaimsIdentity(
@@ -37,7 +61,6 @@ public static class AuthorizationEndpoint
                 .SetClaim("Id", user.FindFirstValue("Id")) // the student's ID in the database
                 .SetClaims(Claims.Role, user.FindAll(ClaimTypes.Role).Select(c => c.Value).ToImmutableArray());
 
-            var request = http.GetOpenIddictServerRequest()!;
             identity.SetScopes(request.GetScopes());
             // Stamp the token with who it's meant for.
             identity.SetResources(request.GetResources());

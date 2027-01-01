@@ -145,6 +145,9 @@ try
                 options.UseAspNetCore();
             });
 
+        // Protects the consent form against fake clicks from other sites.
+        builder.Services.AddAntiforgery();
+
         // Got a Bearer token? Check the token. Otherwise use the normal cookie.
         builder.Services.AddAuthentication()
             .AddPolicyScheme("CookieOrToken", null, options =>
