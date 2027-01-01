@@ -12,13 +12,20 @@ public static class OAuthClients
         await RegisterMcpServerAsync(services);
     }
 
+    // Create the client, or update it when our settings changed.
+    private static async Task SaveAsync(IOpenIddictApplicationManager manager,
+        OpenIddictApplicationDescriptor client)
+    {
+        var existing = await manager.FindByClientIdAsync(client.ClientId!);
+        if (existing is null) await manager.CreateAsync(client);
+        else await manager.UpdateAsync(existing, client);
+    }
+
     private static async Task RegisterInspectorAsync(IServiceProvider services)
     {
         var manager = services.GetRequiredService<IOpenIddictApplicationManager>();
 
-        if (await manager.FindByClientIdAsync("mcp-inspector") is not null) return;
-
-        await manager.CreateAsync(new OpenIddictApplicationDescriptor
+        await SaveAsync(manager, new OpenIddictApplicationDescriptor
         {
             ClientId = "mcp-inspector",
             DisplayName = "MCP Inspector",
@@ -36,7 +43,8 @@ public static class OAuthClients
                 Permissions.GrantTypes.AuthorizationCode,
                 Permissions.ResponseTypes.Code,
                 // May ask for tokens meant for our MCP server.
-                Permissions.Prefixes.Resource + OAuthSettings.McpServer
+                Permissions.Prefixes.Resource + OAuthSettings.McpServer,
+                Permissions.Prefixes.Scope + OAuthSettings.LessonsRead
             },
             Requirements = { Requirements.Features.ProofKeyForCodeExchange }
         });
@@ -48,9 +56,7 @@ public static class OAuthClients
 
         // Its id is its own address, so it matches the token's audience.
         const string clientId = OAuthSettings.McpServer;
-        if (await manager.FindByClientIdAsync(clientId) is not null) return;
-
-        await manager.CreateAsync(new OpenIddictApplicationDescriptor
+        await SaveAsync(manager, new OpenIddictApplicationDescriptor
         {
             ClientId = clientId,
             ClientSecret = Environment.GetEnvironmentVariable("MCP_CLIENT_SECRET")

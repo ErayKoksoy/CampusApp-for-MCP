@@ -34,6 +34,8 @@ public static class TokenEndpoint
                 Claims.Subject or Claims.Name or Claims.Role or ClaimTypes.NameIdentifier or "Id"));
             // This new token is only meant for our API.
             identity.SetResources(OAuthSettings.Api);
+            // Keep the rights the user's token already had.
+            identity.SetScopes(user.GetScopes());
             identity.SetDestinations(_ => [Destinations.AccessToken]);
 
             return Results.SignIn(new ClaimsPrincipal(identity), authenticationScheme: scheme);

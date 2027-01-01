@@ -12,6 +12,7 @@ using Rise.Services.Identity;
 using Rise.Shared.Departments;
 using Serilog.Events;
 using DotNetEnv;
+using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
 using Prometheus;
 using Rise.Server.Middleware;
@@ -110,6 +111,9 @@ try
                 // Services we hand out tokens for.
                 options.RegisterResources(OAuthSettings.McpServer);
 
+                // Rights an app can ask for.
+                options.RegisterScopes(OAuthSettings.LessonsRead);
+
                 // The client gets a code, never your password (PKCE).
                 options.AllowAuthorizationCodeFlow()
                     .RequireProofKeyForCodeExchange();
@@ -187,7 +191,13 @@ try
 
                 // Only these routes accept tokens. Everything else stays cookie only.
                 if (app.Environment.IsDevelopment() && ep.Routes!.Contains("/api/lessons/next"))
+                {
                     ep.AuthSchemes("CookieOrToken");
+                    // A token also needs the right to read lessons. The cookie doesn't.
+                    ep.Policy(p => p.RequireAssertion(c =>
+                        c.User.Identity!.AuthenticationType == IdentityConstants.ApplicationScheme
+                        || c.User.HasScope(OAuthSettings.LessonsRead)));
+                }
 
                 ep.PreProcessor<GlobalRequestLogger>(Order.Before);
                 ep.PostProcessor<GlobalResponseSender>(Order.Before);
