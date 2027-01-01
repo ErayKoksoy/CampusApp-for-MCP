@@ -61,4 +61,23 @@ public static class TestClient
             Requirements = { Requirements.Features.ProofKeyForCodeExchange }
         });
     }
+
+    public static async Task RegisterMcpServerAsync(IServiceProvider services)
+    {
+        var manager = services.GetRequiredService<IOpenIddictApplicationManager>();
+
+        // Its id is its own address, so it matches the token's audience.
+        const string clientId = "http://localhost:5100/mcp";
+        if (await manager.FindByClientIdAsync(clientId) is not null) return;
+
+        await manager.CreateAsync(new OpenIddictApplicationDescriptor
+        {
+            ClientId = clientId,
+            ClientSecret = Environment.GetEnvironmentVariable("MCP_CLIENT_SECRET")
+                ?? throw new InvalidOperationException("MCP_CLIENT_SECRET is not set."),
+            ClientType = ClientTypes.Confidential,
+            // Only allowed to swap tokens.
+            Permissions = { Permissions.Endpoints.Token, Permissions.GrantTypes.TokenExchange }
+        });
+    }
 }

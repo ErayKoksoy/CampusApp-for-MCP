@@ -114,6 +114,9 @@ try
                 options.AllowAuthorizationCodeFlow()
                     .RequireProofKeyForCodeExchange();
 
+                // Lets the MCP server swap a user's token for an API token.
+                options.AllowTokenExchangeFlow();
+
                 // Test keys to encrypt and sign the tokens.
                 options.AddDevelopmentEncryptionCertificate()
                     .AddDevelopmentSigningCertificate();
@@ -123,7 +126,8 @@ try
 
                 // Hooks into ASP.NET Core. own login flow
                 options.UseAspNetCore()
-                    .EnableAuthorizationEndpointPassthrough();
+                    .EnableAuthorizationEndpointPassthrough()
+                    .EnableTokenEndpointPassthrough();
             });
 
         // Lets the API check the tokens we hand out.
@@ -165,6 +169,7 @@ try
             await dbSeeder.SeedAsync(); // Seeds the database with some test data.
             await TestClient.RegisterAsync(scope.ServiceProvider); // local test client for OAuth
             await TestClient.RegisterInspectorAsync(scope.ServiceProvider);
+            await TestClient.RegisterMcpServerAsync(scope.ServiceProvider);
         }
     }
     // Theses middlewares are strict in order of calling!
@@ -195,6 +200,7 @@ try
     if (app.Environment.IsDevelopment())
     {
         app.MapAuthorizationEndpoint();
+        app.MapTokenEndpoint();
         app.MapMeEndpoint();
     }
 
