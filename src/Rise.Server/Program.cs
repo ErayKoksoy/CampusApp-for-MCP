@@ -118,6 +118,9 @@ try
                 options.AddDevelopmentEncryptionCertificate()
                     .AddDevelopmentSigningCertificate();
 
+                // Signed but readable, so the MCP server can check them.
+                options.DisableAccessTokenEncryption();
+
                 // Hooks into ASP.NET Core. own login flow
                 options.UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough();
