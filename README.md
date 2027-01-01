@@ -88,3 +88,20 @@ The project folders and namespaces are still named `Rise` in the code.
 | `Rise.Server` | API and authentication |
 | `Rise.Client` | Blazor frontend |
 | `Rise.Shared` | Shared contracts and DTOs |
+
+## How the AI gets your lesson
+
+```mermaid
+flowchart LR
+    A[You ask] --> B[Campus App<br>log in and Allow]
+    B -->|token 1 + refresh token| C[AI app<br>Inspector for now]
+    C -->|token 1| D[MCP server<br>checks token 1]
+    D -->|token 1| E[Campus App<br>swaps it for token 2]
+    E -->|MCP server uses token 2| F[Campus App API<br>only your lesson]
+```
+
+| Key | What it is for | Valid |
+|---|---|---|
+| Token 1 | Only to get into the MCP server | 5 minutes |
+| Refresh token | Gets a new token 1 without logging in again | 14 days |
+| Token 2 | Only for the Campus App API, to get your lesson | short |
