@@ -9,6 +9,7 @@ public static class OAuthClients
     public static async Task RegisterAsync(IServiceProvider services)
     {
         await RegisterInspectorAsync(services);
+        await RegisterClaudeAsync(services);
         await RegisterMcpServerAsync(services);
     }
 
@@ -53,6 +54,41 @@ public static class OAuthClients
             inspector.Permissions.Add(Permissions.Prefixes.Scope + scope);
 
         await SaveAsync(manager, inspector);
+    }
+
+    private static async Task RegisterClaudeAsync(IServiceProvider services)
+    {
+        var manager = services.GetRequiredService<IOpenIddictApplicationManager>();
+
+        var claude = new OpenIddictApplicationDescriptor
+        {
+            ClientId = "claude",
+            DisplayName = "Claude",
+            ClientType = ClientTypes.Public,
+            RedirectUris =
+            {
+                // Claude Code
+                new Uri("http://localhost:6280/callback"),
+                // Claude Desktop, through mcp-remote (uses 127.0.0.1 on Windows)
+                new Uri("http://127.0.0.1:6281/oauth/callback")
+            },
+            Permissions =
+            {
+                Permissions.Endpoints.Authorization,
+                Permissions.Endpoints.Token,
+                Permissions.GrantTypes.AuthorizationCode,
+                Permissions.ResponseTypes.Code,
+                Permissions.GrantTypes.RefreshToken,
+                // May ask for tokens meant for our MCP server.
+                Permissions.Prefixes.Resource + OAuthSettings.McpServer
+            },
+            Requirements = { Requirements.Features.ProofKeyForCodeExchange }
+        };
+        // May ask for every right we have.
+        foreach (var scope in OAuthSettings.AllScopes)
+            claude.Permissions.Add(Permissions.Prefixes.Scope + scope);
+
+        await SaveAsync(manager, claude);
     }
 
     private static async Task RegisterMcpServerAsync(IServiceProvider services)
