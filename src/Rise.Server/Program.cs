@@ -112,7 +112,7 @@ try
                 options.RegisterResources(OAuthSettings.McpServer);
 
                 // Rights an app can ask for.
-                options.RegisterScopes(OAuthSettings.LessonsRead);
+                options.RegisterScopes(OAuthSettings.AllScopes);
 
                 // The client gets a code, never your password (PKCE).
                 options.AllowAuthorizationCodeFlow()
@@ -198,13 +198,14 @@ try
                 ep.DontAutoSendResponse();
 
                 // Only these routes accept tokens. Everything else stays cookie only.
-                if (app.Environment.IsDevelopment() && ep.Routes!.Contains("/api/lessons/next"))
+                if (app.Environment.IsDevelopment()
+                    && OAuthSettings.TokenRoutes.TryGetValue(ep.Routes![0], out var right))
                 {
                     ep.AuthSchemes("CookieOrToken");
-                    // A token also needs the right to read lessons. The cookie doesn't.
+                    // A token also needs the right for this route. The cookie doesn't.
                     ep.Policy(p => p.RequireAssertion(c =>
                         c.User.Identity!.AuthenticationType == IdentityConstants.ApplicationScheme
-                        || c.User.HasScope(OAuthSettings.LessonsRead)));
+                        || c.User.HasScope(right)));
                 }
 
                 ep.PreProcessor<GlobalRequestLogger>(Order.Before);

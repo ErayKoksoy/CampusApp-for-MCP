@@ -25,7 +25,7 @@ public static class OAuthClients
     {
         var manager = services.GetRequiredService<IOpenIddictApplicationManager>();
 
-        await SaveAsync(manager, new OpenIddictApplicationDescriptor
+        var inspector = new OpenIddictApplicationDescriptor
         {
             ClientId = "mcp-inspector",
             DisplayName = "MCP Inspector",
@@ -44,11 +44,15 @@ public static class OAuthClients
                 Permissions.ResponseTypes.Code,
                 Permissions.GrantTypes.RefreshToken,
                 // May ask for tokens meant for our MCP server.
-                Permissions.Prefixes.Resource + OAuthSettings.McpServer,
-                Permissions.Prefixes.Scope + OAuthSettings.LessonsRead
+                Permissions.Prefixes.Resource + OAuthSettings.McpServer
             },
             Requirements = { Requirements.Features.ProofKeyForCodeExchange }
-        });
+        };
+        // May ask for every right we have.
+        foreach (var scope in OAuthSettings.AllScopes)
+            inspector.Permissions.Add(Permissions.Prefixes.Scope + scope);
+
+        await SaveAsync(manager, inspector);
     }
 
     private static async Task RegisterMcpServerAsync(IServiceProvider services)

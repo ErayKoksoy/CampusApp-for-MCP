@@ -48,14 +48,25 @@ AI client  ->  MCP-CampusApp  ->  Campus App API  ->  database
 
 The MCP server never accesses the database directly. Everything goes through the Campus App API, which checks who the user is and what they are allowed to do.
 
-To support this, Campus App is being extended with OAuth 2.0 / OpenID Connect using OpenIddict. The existing cookie login keeps working.
+To support this, Campus App uses OAuth 2.0 / OpenID Connect with OpenIddict. The existing cookie login keeps working.
 
 | Part | Status |
 |---|---|
 | OpenIddict tables in the database | Done |
-| Issuing tokens (authorization and token endpoints) | To do |
-| Securing the API with tokens, scopes and roles | To do |
-| Connecting the MCP server | To do |
+| Issuing tokens (authorization and token endpoints) | Done |
+| Securing the API with tokens, scopes and roles | Done |
+| Connecting the MCP server | Done |
+
+The token login is only switched on in Development.
+
+Tokens are only accepted on these read routes, each with its own right. The list lives in `OAuthSettings.cs`.
+
+| Route | Scope |
+|---|---|
+| `/api/lessons` and `/api/lessons/next` | `lessons.read` |
+| `/api/deadlines` | `deadlines.read` |
+| `/api/notifications/mine` | `notifications.read` |
+| `/api/absences/{Day}` | `absences.read` |
 
 Security principles:
 
